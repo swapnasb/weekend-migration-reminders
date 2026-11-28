@@ -18,11 +18,33 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare migration list
+        id: migrations
+        run: |
+          MIGRATION_LIST=$(jq -r '
+            .migrations |
+            map("• " + .customer + " — " + .product + " — " + .migration) |
+            join("\n")
+          ' migrations.json)
+
+          {
+            echo "migration_list<<EOF"
+            echo "$MIGRATION_LIST"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Trigger Slack workflow
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          MIGRATION_LIST: ${{ steps.migrations.outputs.migration_list }}
         run: |
+          PAYLOAD=$(jq -n --arg migration_list "$MIGRATION_LIST" \
+            '{migration_list: $migration_list}')
+
           curl --fail --silent --show-error \
             -X POST "$SLACK_WEBHOOK_URL" \
             -H "Content-Type: application/json" \
-            -d '{}'
+            -d "$PAYLOAD"
