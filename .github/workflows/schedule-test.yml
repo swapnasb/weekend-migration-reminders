@@ -2,12 +2,6 @@ name: Schedule Test
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/2 * * * *'
   workflow_dispatch:
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Confirm scheduled trigger
-        run: echo "GitHub scheduled trigger is working"
