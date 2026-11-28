@@ -1,0 +1,20 @@
+{
+  "weekend": "Weekend Migration Monitoring",
+  "migrations": [
+    {
+      "customer": "Majesco",
+      "product": "Zephyr Squad",
+      "migration": "Production Migration"
+    },
+    {
+      "customer": "Axway",
+      "product": "Zephyr Squad",
+      "migration": "Production Migration"
+    },
+    {
+      "customer": "Mercedes-Benz AG",
+      "product": "Zephyr Scale",
+      "migration": "Production Migration"
+    }
+  ]
+}
