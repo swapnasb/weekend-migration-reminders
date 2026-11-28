@@ -18,15 +18,25 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: Get the migration list from GitHub
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Step 2: Prepare migration list grouped by product
       - name: Prepare migration list
         id: migrations
         run: |
           MIGRATION_LIST=$(jq -r '
-            .migrations |
-            map("• " + .customer + " — " + .product + " — " + .migration) |
+            (
+              ["*Zephyr Squad – JCMA Migrations*"] +
+              ([.migrations[] | select(.product == "Zephyr Squad") |
+                "• " + .customer + " — " + .migration])
+            ) +
+            (
+              ["", "*Zephyr Scale Migrations*"] +
+              ([.migrations[] | select(.product == "Zephyr Scale") |
+                "• " + .customer + " — " + .migration])
+            ) |
             join("\n")
           ' migrations.json)
 
@@ -36,6 +46,7 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
+      # Step 3: Send migration list to Slack
       - name: Trigger Slack workflow
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
