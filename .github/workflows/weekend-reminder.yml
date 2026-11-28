@@ -1,0 +1,28 @@
+
+name: Weekend Migration Reminders
+
+on:
+  schedule:
+    # Saturday: 7:30 AM to 11:30 PM IST
+    - cron: '30 7-23/2 * * 6'
+      timezone: 'Asia/Kolkata'
+
+    # Sunday: 1:30 AM to 11:30 PM IST
+    - cron: '30 1-23/2 * * 0'
+      timezone: 'Asia/Kolkata'
+
+  workflow_dispatch:
+
+jobs:
+  send-reminder:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger Slack workflow
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: |
+          curl --fail --silent --show-error \
+            -X POST "$SLACK_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d '{}'
